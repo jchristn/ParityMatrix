@@ -2,12 +2,11 @@ using System.Threading;
 using System.Threading.Tasks;
 using ParityMatrix.Test.Shared;
 using Touchstone.Core;
-using Touchstone.XunitAdapter;
 using Xunit;
 
 // Common.Input tests redirect the process-wide Console.In/Out, so the shared
 // descriptors must not run concurrently within this assembly.
-[assembly: CollectionBehavior(DisableTestParallelization = true)]
+[assembly: Xunit.v3.Parallelization(Mode = Xunit.Sdk.ParallelMode.None)]
 
 namespace ParityMatrix.Test.Xunit
 {
@@ -18,7 +17,23 @@ namespace ParityMatrix.Test.Xunit
     /// </summary>
     public sealed class ParityMatrixTests
     {
-        public static TouchstoneTheoryData Cases => new TouchstoneTheoryData(TestSuites.All);
+        public static TheoryData<TestCaseDescriptor> Cases
+        {
+            get
+            {
+                TheoryData<TestCaseDescriptor> data = new TheoryData<TestCaseDescriptor>();
+
+                foreach (TestSuiteDescriptor suite in TestSuites.All)
+                {
+                    foreach (TestCaseDescriptor testCase in suite.Cases)
+                    {
+                        data.Add(testCase);
+                    }
+                }
+
+                return data;
+            }
+        }
 
         [Theory]
         [MemberData(nameof(Cases))]
