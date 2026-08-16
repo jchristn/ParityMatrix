@@ -51,6 +51,9 @@ namespace ParityMatrix.Test.Shared
                     Case(Id, "ToListObject_NullTable", "DataTableToListObject(null) returns null", () =>
                         Assert.Null(Common.DataTableToListObject(null, personType))),
 
+                    Case(Id, "ToListObject_EmptyType", "DataTableToListObject returns null when the type name is empty", () =>
+                        Assert.Null(Common.DataTableToListObject(Sample(), string.Empty))),
+
                     // ---- DataTableToObject (reflection, single row) ------------------
                     Case(Id, "ToObject_SingleRow", "DataTableToObject returns one object for a single row", () =>
                     {
@@ -70,6 +73,9 @@ namespace ParityMatrix.Test.Shared
                         Assert.Equal("Alice", p.Name);
                         Assert.Equal(30, p.Age);
                     }),
+
+                    Case(Id, "ToObjectGeneric_EmptyReturnsDefault", "DataTableToObject<T> returns default when there are no rows", () =>
+                        Assert.Null(Common.DataTableToObject<Person>(new DataTable()))),
 
                     Case(Id, "RowToObjectGeneric", "DataRowToObject<T> maps a single row", () =>
                     {
@@ -154,6 +160,16 @@ namespace ParityMatrix.Test.Shared
                         Dictionary<string, object> map = Common.ObjectToDictionary(p);
                         Assert.NotNull(map);
                         Assert.Equal("Alice", (string)map["Name"]);
+                        Assert.Equal("30", (string)map["Age"]);
+                    }),
+
+                    Case(Id, "ObjectToDictionary_SkipsNullValues", "ObjectToDictionary omits properties whose value is null", () =>
+                    {
+                        // Name is null and must be skipped; the non-null value types remain.
+                        Person p = new Person { Name = null, Age = 30, Id = 1000L, Balance = 12.50m, Created = new DateTime(2020, 1, 1) };
+                        Dictionary<string, object> map = Common.ObjectToDictionary(p);
+                        Assert.NotNull(map);
+                        Assert.False(map.ContainsKey("Name"), "Null-valued Name should have been skipped.");
                         Assert.Equal("30", (string)map["Age"]);
                     })
                 });

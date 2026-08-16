@@ -48,6 +48,9 @@ namespace ParityMatrix.Test.Shared
                     Case(Id, "StringRemove_NullRemove", "StringRemove(x, null) returns original", () =>
                         Assert.Equal("hello", Common.StringRemove("hello", null))),
 
+                    Case(Id, "StringRemove_EmptyRemove", "StringRemove(x, empty) returns original", () =>
+                        Assert.Equal("hello", Common.StringRemove("hello", string.Empty))),
+
                     Case(Id, "StringRemove_FirstOccurrence", "StringRemove removes the first occurrence", () =>
                         Assert.Equal("helo", Common.StringRemove("hello", "l"))),
 
@@ -60,6 +63,9 @@ namespace ParityMatrix.Test.Shared
                     // ---- Line ---------------------------------------------------------
                     Case(Id, "Line_ZeroCount", "Line(0) returns empty string", () =>
                         Assert.Equal("", Common.Line(0, "-"))),
+
+                    Case(Id, "Line_NegativeCount", "Line(negative) returns empty string", () =>
+                        Assert.Equal("", Common.Line(-3, "-"))),
 
                     Case(Id, "Line_Repeats", "Line repeats the fill string", () =>
                         Assert.Equal("---", Common.Line(3, "-"))),

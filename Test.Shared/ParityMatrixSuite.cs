@@ -122,6 +122,43 @@ namespace ParityMatrix.Test.Shared
                         Assert.BytesEqual(new byte[] { (byte)(0x33 ^ 0x44) }, pm.RowParity[1]);
                     }),
 
+                    // ---- Property invariant: XOR of a column's parity with its cells is 0 --
+                    Case(Id, "ColumnParityIsXorOfColumn", "column parity XORed with the column's cells yields zero", () =>
+                    {
+                        // Row-major cells: [11][22] / [33][44].
+                        byte[] data = new byte[] { 0x11, 0x22, 0x33, 0x44 };
+                        ParityMatrix pm = new ParityMatrix(data, 2);
+                        // Column 0 cells are data[0], data[2]; column 1 cells are data[1], data[3].
+                        Assert.BytesEqual(new byte[] { (byte)(0x11 ^ 0x33) }, pm.ColumnParity[0]);
+                        Assert.BytesEqual(new byte[] { (byte)(0x22 ^ 0x44) }, pm.ColumnParity[1]);
+                    }),
+
+                    // ---- Positive: 4x4 with multi-byte segments (32 bytes -> segment len 2) --
+                    Case(Id, "FourByFourSegmentLenTwo", "4x4 matrix with multi-byte segments computes parity per byte lane", () =>
+                    {
+                        // 32 bytes, size 4 -> segment length 2. Cell (r,c) occupies bytes at
+                        // offset (r*4 + c)*2. Row 0 cells: [00,01][02,03][04,05][06,07].
+                        byte[] data = new byte[32];
+                        for (int i = 0; i < data.Length; i++) data[i] = (byte)i;
+
+                        ParityMatrix pm = new ParityMatrix(data, 4);
+
+                        Assert.Equal(4, pm.RowParity.Length);
+                        Assert.Equal(4, pm.ColumnParity.Length);
+                        Assert.Equal(2, pm.RowParity[0].Length);
+
+                        // Row 0 parity = XOR of the four cells' two-byte segments, lane by lane.
+                        byte lane0 = (byte)(0x00 ^ 0x02 ^ 0x04 ^ 0x06);
+                        byte lane1 = (byte)(0x01 ^ 0x03 ^ 0x05 ^ 0x07);
+                        Assert.BytesEqual(new byte[] { lane0, lane1 }, pm.RowParity[0]);
+
+                        // Column 0 parity = XOR of cells (0,0),(1,0),(2,0),(3,0), whose two-byte
+                        // segments start at byte offsets 0, 8, 16 and 24 respectively.
+                        byte col0Lane0 = (byte)(0x00 ^ 0x08 ^ 0x10 ^ 0x18);
+                        byte col0Lane1 = (byte)(0x01 ^ 0x09 ^ 0x11 ^ 0x19);
+                        Assert.BytesEqual(new byte[] { col0Lane0, col0Lane1 }, pm.ColumnParity[0]);
+                    }),
+
                     // ---- DisplayMatrix should not throw (output suppressed) --------------
                     Case(Id, "DisplayMatrixDoesNotThrow", "DisplayMatrix writes without throwing", () =>
                         SuppressConsole(() =>

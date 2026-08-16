@@ -90,6 +90,13 @@ namespace ParityMatrix.Test.Shared
                     Case(Id, "GenericToSpecificList_Null", "GenericToSpecificList(null) returns null", () =>
                         Assert.Null(Common.GenericToSpecificList<string>(null))),
 
+                    Case(Id, "GenericToSpecificList_Empty", "GenericToSpecificList(empty) returns an empty list", () =>
+                    {
+                        List<string> result = Common.GenericToSpecificList<string>(new List<object>());
+                        Assert.NotNull(result);
+                        Assert.Equal(0, result.Count);
+                    }),
+
                     Case(Id, "GenericToSpecificList_Casts", "GenericToSpecificList casts elements", () =>
                     {
                         List<string> result = Common.GenericToSpecificList<string>(new List<object> { "x", "y" });
